@@ -25,4 +25,56 @@ public class StoreV2Test {
         Assertions.assertEquals(3, product.getQuantity());
     }
 
+    @Test
+    void given_quantityEqualsZero_thenOutOfStock(){
+        //Arrange
+        AccountManager accountManager = mock(AccountManager.class);
+        when(accountManager.withdraw(any(), anyInt())).thenReturn("success");
+        Store store = new StoreImpl(accountManager);
+        Product product = new Product();
+        product.setQuantity(0);
+        Customer customer = new Customer();
+
+        //Act
+        RuntimeException thrown = Assertions.assertThrows(
+                RuntimeException.class,
+                () -> store.buy(product, customer)
+        );
+
+        //Assert
+        Assertions.assertEquals("Product out of stock", thrown.getMessage());
+    }
+
+    @Test
+    void givenQuantityMoreThanZeroAndWithdrawSuccessful_then_succeed(){
+        AccountManager accountManager = mock(AccountManager.class);
+        when(accountManager.withdraw(any(), anyInt())).thenReturn("success");
+        Store store = new StoreImpl(accountManager);
+        Product product = new Product();
+        product.setQuantity(4);
+        Customer customer = new Customer();
+
+        store.buy(product,customer);
+
+        Assertions.assertEquals(3 , product.getQuantity());
+    }
+
+    @Test
+    void givenQuantityMoreThanZeroButBuyFails_Then_fail(){
+        AccountManager accountManager = mock(AccountManager.class);
+        when(accountManager.withdraw(any(), anyInt())).thenReturn("failed");
+        Store store = new StoreImpl(accountManager);
+        Product product = new Product();
+        product.setQuantity(4);
+        Customer customer = new Customer();
+
+        RuntimeException thrown = Assertions.assertThrows(
+                RuntimeException.class,
+                () -> store.buy(product, customer)
+        );
+
+        Assertions.assertEquals("Payment failure: failed" , thrown.getMessage());
+
+    }
+
 }
